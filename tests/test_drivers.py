@@ -28,7 +28,7 @@ def test_driver_application_create_and_duplicate_conflict(client, make_user):
         json={},
     )
     assert duplicate.status_code == 409
-    assert duplicate.json()["error"]["code"] == "DRIVER_APPLICATION_EXISTS"
+    assert duplicate.json()["detail"]["code"] == "DRIVER_APPLICATION_EXISTS"
 
 
 def test_rejected_driver_can_submit_new_application(client, db_session, make_user):

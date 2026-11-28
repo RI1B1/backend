@@ -90,37 +90,37 @@ def test_register_duplicate_email_is_case_insensitive(client, db_session):
 def test_register_wrong_domain_returns_422(client):
     res = register(client, email="budi@gmail.com")
     assert res.status_code == 422
-    assert res.json()["error"]["code"] == "EMAIL_DOMAIN_NOT_ALLOWED"
+    assert res.json()["detail"]["code"] == "EMAIL_DOMAIN_NOT_ALLOWED"
 
 
 def test_register_lookalike_domain_is_rejected(client):
     res = register(client, email="budi@mail.ugm.ac.id.evil.com")
     assert res.status_code == 422
-    assert res.json()["error"]["code"] == "EMAIL_DOMAIN_NOT_ALLOWED"
+    assert res.json()["detail"]["code"] == "EMAIL_DOMAIN_NOT_ALLOWED"
 
 
 def test_register_malformed_email_returns_422(client):
     res = register(client, email="bukan-email")
     assert res.status_code == 422
-    assert res.json()["error"]["details"][0]["field"] == "email"
+    assert res.json()["detail"]["details"][0]["field"] == "email"
 
 
 def test_register_short_password_returns_422(client):
     res = register(client, password="pendek")
     assert res.status_code == 422
-    assert res.json()["error"]["details"][0]["field"] == "password"
+    assert res.json()["detail"]["details"][0]["field"] == "password"
 
 
 def test_register_blank_name_returns_422(client):
     res = register(client, name="   ")
     assert res.status_code == 422
-    assert res.json()["error"]["details"][0]["field"] == "name"
+    assert res.json()["detail"]["details"][0]["field"] == "name"
 
 
 def test_register_missing_fields_returns_422(client):
     res = client.post("/api/v1/auth/register", json={"email": "budi@mail.ugm.ac.id"})
     assert res.status_code == 422
-    assert res.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert res.json()["detail"]["code"] == "VALIDATION_ERROR"
 
 
 # ---------- POST /auth/login ----------
@@ -157,14 +157,14 @@ def test_login_wrong_password_returns_401(client, db_session):
     create_user(db_session)
     res = login(client, password="salah")
     assert res.status_code == 401
-    assert res.json()["error"]["code"] == "INVALID_CREDENTIALS"
+    assert res.json()["detail"]["code"] == "INVALID_CREDENTIALS"
 
 
 def test_login_unknown_email_has_same_error_as_wrong_password(client, db_session):
     create_user(db_session)
     wrong_pw = login(client, password="salah").json()
     unknown = login(client, email="tidakada@mail.ugm.ac.id").json()
-    assert unknown["error"]["code"] == "INVALID_CREDENTIALS"
+    assert unknown["detail"]["code"] == "INVALID_CREDENTIALS"
     assert unknown == wrong_pw
 
 
@@ -172,39 +172,39 @@ def test_login_wrong_domain_returns_422(client, db_session):
     create_user(db_session)
     res = login(client, email="budi@gmail.com")
     assert res.status_code == 422
-    assert res.json()["error"]["code"] == "EMAIL_DOMAIN_NOT_ALLOWED"
+    assert res.json()["detail"]["code"] == "EMAIL_DOMAIN_NOT_ALLOWED"
 
 
 def test_login_lookalike_domain_is_rejected(client):
     res = login(client, email="budi@mail.ugm.ac.id.evil.com")
     assert res.status_code == 422
-    assert res.json()["error"]["code"] == "EMAIL_DOMAIN_NOT_ALLOWED"
+    assert res.json()["detail"]["code"] == "EMAIL_DOMAIN_NOT_ALLOWED"
 
 
 def test_login_malformed_email_returns_422(client):
     res = login(client, email="bukan-email")
     assert res.status_code == 422
-    assert res.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert res.json()["detail"]["code"] == "VALIDATION_ERROR"
 
 
 def test_login_missing_fields_returns_422(client):
     res = client.post("/api/v1/auth/login", json={"email": "budi@mail.ugm.ac.id"})
     assert res.status_code == 422
-    assert res.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert res.json()["detail"]["code"] == "VALIDATION_ERROR"
 
 
 def test_login_suspended_user_returns_403(client, db_session):
     create_user(db_session, is_active=False)
     res = login(client)
     assert res.status_code == 403
-    assert res.json()["error"]["code"] == "USER_SUSPENDED"
+    assert res.json()["detail"]["code"] == "USER_SUSPENDED"
 
 
 def test_login_suspended_user_with_wrong_password_does_not_leak_status(client, db_session):
     create_user(db_session, is_active=False)
     res = login(client, password="salah")
     assert res.status_code == 401
-    assert res.json()["error"]["code"] == "INVALID_CREDENTIALS"
+    assert res.json()["detail"]["code"] == "INVALID_CREDENTIALS"
 
 
 def test_login_returns_role_from_database(client, db_session):
@@ -219,13 +219,13 @@ def test_login_returns_role_from_database(client, db_session):
 def test_me_without_token_returns_401(client):
     res = client.get("/api/v1/auth/me")
     assert res.status_code == 401
-    assert res.json()["error"]["code"] == "UNAUTHORIZED"
+    assert res.json()["detail"]["code"] == "UNAUTHORIZED"
 
 
 def test_me_with_invalid_token_returns_401(client):
     res = client.get("/api/v1/auth/me", headers=bearer("salah"))
     assert res.status_code == 401
-    assert res.json()["error"]["code"] == "INVALID_TOKEN"
+    assert res.json()["detail"]["code"] == "INVALID_TOKEN"
 
 
 def test_me_with_token_from_login(client, db_session):
@@ -256,4 +256,4 @@ def test_me_rejects_suspended_user_with_valid_token(client, db_session):
     db_session.commit()
     res = client.get("/api/v1/auth/me", headers=bearer(token))
     assert res.status_code == 403
-    assert res.json()["error"]["code"] == "USER_SUSPENDED"
+    assert res.json()["detail"]["code"] == "USER_SUSPENDED"

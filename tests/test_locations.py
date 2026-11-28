@@ -24,7 +24,7 @@ def _create_location(
 def test_list_locations_requires_login(client):
     res = client.get("/api/v1/locations")
     assert res.status_code == 401
-    assert res.json()["error"]["code"] == "UNAUTHORIZED"
+    assert res.json()["detail"]["code"] == "UNAUTHORIZED"
 
 
 def test_list_locations_returns_only_active(client, db_session, make_user):
@@ -89,4 +89,4 @@ def test_get_location_not_found_returns_404(client, make_user):
     user = make_user("CUSTOMER")
     res = client.get("/api/v1/locations/9999", headers=auth_header(user.id))
     assert res.status_code == 404
-    assert res.json()["error"]["code"] == "LOCATION_NOT_FOUND"
+    assert res.json()["detail"]["code"] == "LOCATION_NOT_FOUND"

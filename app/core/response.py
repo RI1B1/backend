@@ -1,7 +1,10 @@
 """Format respons standar. SEMUA endpoint wajib memakai helper di sini.
 
-Sukses : {"success": true, "data": ..., "meta": {"page", "limit", "total"}}  (meta hanya untuk daftar)
-Gagal  : {"success": false, "error": {"code": "...", "message": "...", "details": ...}}
+Error mengikuti API Reference v1.3 bagian 17 (bentuk kedua):
+    {"detail": {"code": "...", "message": "...", "details": ...}}   (details hanya jika ada)
+Bentuk response SUKSES ditentukan per endpoint oleh API Reference v1.3 (bukan dibungkus seragam).
+Helper ok()/paginated() hanya boleh dipakai jika contoh response endpoint itu memang berbentuk
+{"success": ..., "data": ...}; selain itu kembalikan bentuk persis seperti di dokumen.
 """
 from typing import Any, Generic, Sequence, TypeVar
 
@@ -29,8 +32,7 @@ class ErrorDetail(BaseModel):
 
 
 class ErrorResponse(BaseModel):
-    success: bool = False
-    error: ErrorDetail
+    detail: ErrorDetail
 
 
 def ok(data: Any = None) -> dict:
@@ -51,4 +53,4 @@ def fail(code: str, message: str, details: Any = None) -> dict:
     body: dict[str, Any] = {"code": code, "message": message}
     if details is not None:
         body["details"] = details
-    return {"success": False, "error": body}
+    return {"detail": body}

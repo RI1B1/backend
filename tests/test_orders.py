@@ -125,7 +125,7 @@ def test_create_order_rejects_inactive_location(client, make_user, db_session):
     )
 
     assert response.status_code == 422
-    assert response.json()["error"]["code"] == "LOCATION_INACTIVE"
+    assert response.json()["detail"]["code"] == "LOCATION_INACTIVE"
 
 
 def test_create_order_rejects_identical_locations(client, make_user, db_session):
@@ -145,7 +145,7 @@ def test_create_order_rejects_identical_locations(client, make_user, db_session)
     )
 
     assert response.status_code == 422
-    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert response.json()["detail"]["code"] == "VALIDATION_ERROR"
 
 
 @pytest.mark.parametrize("expected_cost", ["10000000000", "1.234"])
@@ -167,7 +167,7 @@ def test_create_order_rejects_cost_outside_database_precision(
     )
 
     assert response.status_code == 422
-    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert response.json()["detail"]["code"] == "VALIDATION_ERROR"
 
 
 def test_customer_can_only_see_their_own_orders(client, db_session, make_user):
@@ -192,7 +192,7 @@ def test_customer_can_only_see_their_own_orders(client, db_session, make_user):
         headers=auth_header(customer.id),
     )
     assert forbidden.status_code == 403
-    assert forbidden.json()["error"]["code"] == "ORDER_ACCESS_DENIED"
+    assert forbidden.json()["detail"]["code"] == "ORDER_ACCESS_DENIED"
 
 
 def test_assigned_approved_driver_can_update_order_status(
@@ -245,7 +245,7 @@ def test_assigned_approved_driver_can_update_order_status(
         json={"status": "ON_THE_WAY"},
     )
     assert invalid_transition.status_code == 409
-    assert invalid_transition.json()["error"]["code"] == "INVALID_STATUS_TRANSITION"
+    assert invalid_transition.json()["detail"]["code"] == "INVALID_STATUS_TRANSITION"
 
     history = client.get(
         f"/api/v1/orders/{order.id}/status-history",
@@ -278,4 +278,4 @@ def test_customer_can_cancel_only_open_order(client, db_session, make_user):
         headers=auth_header(customer.id),
     )
     assert repeated.status_code == 409
-    assert repeated.json()["error"]["code"] == "ORDER_NOT_CANCELLABLE"
+    assert repeated.json()["detail"]["code"] == "ORDER_NOT_CANCELLABLE"

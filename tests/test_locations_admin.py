@@ -37,7 +37,7 @@ def test_admin_list_forbidden_for_non_admin(client, make_user):
         user = make_user(role)
         res = client.get("/api/v1/admin/locations", headers=auth_header(user.id, role))
         assert res.status_code == 403
-        assert res.json()["error"]["code"] == "FORBIDDEN"
+        assert res.json()["detail"]["code"] == "FORBIDDEN"
 
 
 def test_admin_list_includes_inactive_locations(client, db_session, make_user):
@@ -124,7 +124,7 @@ def test_admin_create_duplicate_returns_409(client, db_session, make_user):
     )
 
     assert res.status_code == 409
-    assert res.json()["error"]["code"] == "CONFLICT"
+    assert res.json()["detail"]["code"] == "CONFLICT"
     assert db_session.query(Location).count() == 1
 
 
@@ -141,7 +141,7 @@ def test_admin_create_invalid_input_returns_422(client, db_session, make_user):
     ):
         res = client.post("/api/v1/admin/locations", json=payload, headers=headers)
         assert res.status_code == 422, payload
-        assert res.json()["error"]["code"] == "VALIDATION_ERROR"
+        assert res.json()["detail"]["code"] == "VALIDATION_ERROR"
 
     assert db_session.query(Location).count() == 0
 
@@ -229,7 +229,7 @@ def test_admin_update_duplicate_name_returns_409(client, db_session, make_user):
     )
 
     assert res.status_code == 409
-    assert res.json()["error"]["code"] == "CONFLICT"
+    assert res.json()["detail"]["code"] == "CONFLICT"
     db_session.refresh(other)
     assert other.name == "Perpustakaan Pusat"
 
@@ -241,7 +241,7 @@ def test_admin_update_not_found_returns_404(client, make_user):
         headers=_admin_headers(make_user),
     )
     assert res.status_code == 404
-    assert res.json()["error"]["code"] == "LOCATION_NOT_FOUND"
+    assert res.json()["detail"]["code"] == "LOCATION_NOT_FOUND"
 
 
 def test_admin_update_invalid_input_returns_422(client, db_session, make_user):
@@ -257,7 +257,7 @@ def test_admin_update_invalid_input_returns_422(client, db_session, make_user):
     ):
         res = client.patch(url, json=payload, headers=headers)
         assert res.status_code == 422, payload
-        assert res.json()["error"]["code"] == "VALIDATION_ERROR"
+        assert res.json()["detail"]["code"] == "VALIDATION_ERROR"
 
     db_session.refresh(location)
     assert location.name == "Fakultas Teknik"
@@ -310,7 +310,7 @@ def test_admin_deactivate_twice_returns_409(client, db_session, make_user):
     )
 
     assert res.status_code == 409
-    assert res.json()["error"]["code"] == "CONFLICT"
+    assert res.json()["detail"]["code"] == "CONFLICT"
 
 
 def test_admin_deactivate_not_found_returns_404(client, make_user):
@@ -319,7 +319,7 @@ def test_admin_deactivate_not_found_returns_404(client, make_user):
         headers=_admin_headers(make_user),
     )
     assert res.status_code == 404
-    assert res.json()["error"]["code"] == "LOCATION_NOT_FOUND"
+    assert res.json()["detail"]["code"] == "LOCATION_NOT_FOUND"
 
 
 def test_deactivated_location_is_hidden_from_public_list_but_not_deleted(

@@ -47,7 +47,7 @@ def test_user_without_application_is_rejected(driver_client, make_user):
     user = make_user("CUSTOMER")
     res = driver_client.get("/driver-only", headers=auth_header(user.id))
     assert res.status_code == 403
-    assert res.json()["error"]["code"] == "DRIVER_NOT_APPROVED"
+    assert res.json()["detail"]["code"] == "DRIVER_NOT_APPROVED"
 
 
 @pytest.mark.parametrize("status", ["PENDING", "REJECTED"])
@@ -56,7 +56,7 @@ def test_pending_or_rejected_driver_is_rejected(driver_client, db_session, make_
     _apply(db_session, user, status, make_user)
     res = driver_client.get("/driver-only", headers=auth_header(user.id, "DRIVER"))
     assert res.status_code == 403
-    assert res.json()["error"]["code"] == "DRIVER_NOT_APPROVED"
+    assert res.json()["detail"]["code"] == "DRIVER_NOT_APPROVED"
 
 
 def test_approved_driver_is_allowed(driver_client, db_session, make_user):
@@ -72,7 +72,7 @@ def test_approved_but_inactive_driver_is_rejected(driver_client, db_session, mak
     _apply(db_session, user, "APPROVED", make_user)
     res = driver_client.get("/driver-only", headers=auth_header(user.id, "DRIVER"))
     assert res.status_code == 403
-    assert res.json()["error"]["code"] == "USER_SUSPENDED"
+    assert res.json()["detail"]["code"] == "USER_SUSPENDED"
 
 
 def test_reviewed_application_requires_reviewer_and_time(db_session, make_user):

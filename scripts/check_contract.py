@@ -19,13 +19,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app.core.config import settings  # noqa: E402
 from app.main import app  # noqa: E402
 
+# Sumber kebenaran: ANTERINDONG - MASTER API REFERENCE v1.3 (bagian 12). 30 endpoint.
 # (METHOD, path tanpa prefix). Parameter path dinormalkan menjadi {id}.
 EXPECTED = {
+    # Authentication
+    ("POST", "/auth/register"),
     ("POST", "/auth/login"),
     ("GET", "/auth/me"),
+    # Services & Locations
     ("GET", "/services"),
     ("GET", "/locations"),
     ("GET", "/locations/{id}"),
+    # Orders
     ("POST", "/orders"),
     ("GET", "/orders/my"),
     ("GET", "/orders/available"),
@@ -34,21 +39,29 @@ EXPECTED = {
     ("PATCH", "/orders/{id}/status"),
     ("POST", "/orders/{id}/cancel"),
     ("GET", "/orders/{id}/status-history"),
-    ("GET", "/orders/{id}/messages"),
-    ("POST", "/orders/{id}/messages"),
+    # Driver
     ("POST", "/driver/applications"),
     ("GET", "/driver/application"),
     ("GET", "/driver/orders/history"),
+    ("PATCH", "/driver/availability"),
+    ("GET", "/driver/availability"),
+    # Active driver
+    ("GET", "/drivers/active-count"),
+    # Chat
+    ("GET", "/orders/{id}/messages"),
+    ("POST", "/orders/{id}/messages"),
+    # Admin
     ("GET", "/admin/orders"),
     ("GET", "/admin/summary"),
     ("GET", "/admin/driver-applications"),
     ("PATCH", "/admin/driver-applications/{id}"),
+    ("GET", "/admin/locations"),
     ("POST", "/admin/locations"),
     ("PATCH", "/admin/locations/{id}"),
-    ("DELETE", "/admin/locations/{id}"),
+    ("PATCH", "/admin/locations/{id}/deactivate"),
 }
-PUBLIC = {("POST", "/auth/login"), ("GET", "/health")}
-IGNORED = {("GET", "/admin/ping"), ("GET", "/health")}  # endpoint infrastruktur / contoh
+PUBLIC = {("POST", "/auth/register"), ("POST", "/auth/login"), ("GET", "/health")}
+IGNORED = {("GET", "/admin/ping"), ("GET", "/health")}  # contoh role guard dan endpoint infrastruktur
 FORBIDDEN = re.compile(
     r"tarif|tariff|fare|price|pay|wallet|qris|voucher|promo|route|routing|distance|"
     r"navigat|gps|track|estimat|rating|escrow",
