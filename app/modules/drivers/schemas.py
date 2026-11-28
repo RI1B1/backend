@@ -87,3 +87,11 @@ class DriverOrderRead(BaseModel):
 
 class DriverOrderHistoryResponse(SuccessResponse[list[DriverOrderRead]]):
     meta: Meta
+
+class ActiveDriverCountRead(BaseModel):
+    active_driver_count: int
+
+
+class ActiveDriverCountResponse(SuccessResponse[ActiveDriverCountRead]):
+    pass
+
