@@ -1,8 +1,3 @@
-from fastapi import APIRouter
-
-router = APIRouter(prefix="/services", tags=["Services"])
-
-# TODO (services): tambahkan endpoint di sini. Logika bisnis taruh di service.py.
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 

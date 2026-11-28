@@ -1,5 +1,4 @@
 """Schema Pydantic (request/response) modul services."""
-"""Schema Pydantic (request/response) modul services."""
 from pydantic import BaseModel, ConfigDict
 
 
