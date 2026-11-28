@@ -6,6 +6,7 @@ from app.core.constants import DriverApplicationStatus
 from app.core.errors import ConflictError, ErrorCode, NotFoundError
 from app.core.response import ok, paginated
 from app.core.security import CurrentUser
+from app.core.security import Role
 from app.modules.locations.models import Location
 from app.modules.orders.models import Order
 from app.modules.services.models import ServiceType
@@ -215,3 +216,21 @@ def order_to_dict(
         "created_at": order.created_at,
         "updated_at": order.updated_at,
     }
+
+def get_active_driver_count(db: Session) -> dict:
+    """Jumlah Driver aktif (D-066): role DRIVER, pengajuan APPROVED, ketersediaan ACTIVE."""
+    active_driver_count = (
+        db.scalar(
+            select(func.count(func.distinct(User.id)))
+            .join(DriverApplication, DriverApplication.user_id == User.id)
+            .where(
+                User.is_active.is_(True),
+                User.role == Role.DRIVER.value,
+                User.availability_status == DriverAvailabilityStatus.ACTIVE.value,
+                DriverApplication.status == DriverApplicationStatus.APPROVED.value,
+            )
+        )
+        or 0
+    )
+    return ok({"active_driver_count": active_driver_count})
+

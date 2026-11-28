@@ -7,6 +7,7 @@ from app.core.security import (
     get_current_user,
     require_approved_driver,
 )
+from app.core.security import Role, require_role
 from app.db.session import get_db
 
 from . import service
@@ -17,7 +18,7 @@ from .schemas import (
     DriverAvailabilityUpdate,
     DriverOrderHistoryResponse,
 )
-
+from .schemas import ActiveDriverCountResponse
 router = APIRouter(prefix="/driver", tags=["Driver"])
 
 
@@ -74,3 +75,19 @@ def get_order_history(
     user: CurrentUser = Depends(require_approved_driver),
 ):
     return service.get_history(db, user, params.page, params.limit)
+
+active_drivers_router = APIRouter(prefix="/drivers", tags=["Driver"])
+
+
+@active_drivers_router.get(
+    "/active-count",
+    response_model=ActiveDriverCountResponse,
+    response_model_exclude_none=True,
+)
+def get_active_driver_count(
+    db: Session = Depends(get_db),
+    user: CurrentUser = Depends(require_role(Role.CUSTOMER, Role.DRIVER)),
+):
+    """Jumlah Driver aktif untuk Dashboard Customer. Tanpa lokasi atau tracking."""
+    return service.get_active_driver_count(db)
+
