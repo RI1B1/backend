@@ -53,4 +53,3 @@ def test_active_count_forbidden_for_admin(client, make_user):
     res = client.get(URL, headers=auth_header(admin.id, "ADMIN"))
     assert res.status_code == 403
 
-    
