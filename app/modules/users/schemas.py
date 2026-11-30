@@ -24,7 +24,10 @@ class UserRead(BaseModel):
     role: str  # CUSTOMER | DRIVER | ADMIN
 
 
-# TODO 1: buat class UserBrief  -> hanya field: id (int), name (str)
-#         (dipakai untuk menampilkan ringkas "siapa" di order / driver application,
-#          lihat DriverApplicationUser di app/modules/drivers/schemas.py sebagai contoh)
-#         Jangan lupa model_config = ConfigDict(from_attributes=True)
+class UserBrief(BaseModel):
+    """Data ringkas user (hanya id dan name) untuk dipakai lintas modul."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str

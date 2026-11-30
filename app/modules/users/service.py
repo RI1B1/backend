@@ -8,8 +8,10 @@ Aturan:
 - Email di database disimpan huruf kecil; untuk mencari, ubah dulu jadi huruf kecil.
 - Jika user tidak ada, kembalikan None (biarkan pemanggil yang memutuskan error-nya).
 """
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.security import Role
 from app.modules.users.models import User
 
 
@@ -18,11 +20,12 @@ def get_user_by_id(db: Session, user_id: int) -> User | None:
     return db.get(User, user_id)
 
 
-# TODO 2: get_user_by_email(db: Session, email: str) -> User | None
-#         petunjuk: db.scalar(select(User).where(User.email == email.strip().lower()))
-#         (jangan lupa: from sqlalchemy import select)
+def get_user_by_email(db: Session, email: str) -> User | None:
+    """Mengambil user berdasarkan email yang dinormalisasi (huruf kecil)."""
+    return db.scalar(select(User).where(User.email == email.strip().lower()))
 
-# TODO 3: is_active_driver(db: Session, user_id: int) -> bool
-#         True jika user ada, is_active == True, dan role == "DRIVER".
-#         (cukup cek kolom di tabel users; JANGAN membuat aturan baru soal approval,
-#          itu sudah diurus require_approved_driver di core/security.py)
+
+def is_active_driver(db: Session, user_id: int) -> bool:
+    """Mengembalikan True jika user ada, aktif (is_active=True), dan berperan DRIVER."""
+    user = get_user_by_id(db, user_id)
+    return user is not None and bool(user.is_active) and user.role == Role.DRIVER.value
